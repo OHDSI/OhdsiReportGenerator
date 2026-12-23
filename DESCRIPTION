@@ -18,7 +18,7 @@ Depends:
 Imports:
   CirceR,
   DatabaseConnector,
-  forestploter,
+  forestploter (>= 1.2.0),
   dplyr,
   ggplot2,
   grDevices,

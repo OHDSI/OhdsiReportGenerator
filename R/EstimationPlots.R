@@ -468,14 +468,6 @@ plotCmEstimates <- function (
     xMin <- max(min(finiteBounds, na.rm = TRUE) * 0.8, 0.1)
     xMax <- max(finiteBounds, na.rm = TRUE) * 1.2
     
-    tm <- forestploter::forest_theme(
-      base_size = 10,
-      refline_col = "#555555",
-      ci_col = "#1F78B4",
-      summary_col = "#D95F02",
-      footnote_col = "#555555"
-    )
-    
     sizes <- ifelse(isPi, 0.001, 0.4)
     
     if(!is.null(cmDiagnostics)){
@@ -492,24 +484,13 @@ plotCmEstimates <- function (
     
     columsToInclude <- c("Study", " ", "RR (95% CI)", countCols, plotDiagCols)
     
-    p <- forestploter::forest(
-      plotTable[, columsToInclude],
+    p <- createEstimationForestPlot(
+      data = plotTable[, columsToInclude],
       est = estForPlot,
       lower = plotTable$calibratedCi95Lb,
       upper = plotTable$calibratedCi95Ub,
       sizes = sizes,
-      ci_column = 2,
-      is_summary = isSummaryPlot,
-      ref_line = 1,
-      x_trans = "log",
-      xlim = c(0.1, 10),
-      vert_line = c(0.25, 0.5, 2 , 4),
-      vert_line_lty = "dashed",
-      vert_line_col = "grey50", 
-      ticks_at = c(0.1, 0.5, 1, 2, 10),
-      arrow_lab = c("Favours target", "Favours comparator"),
-      theme = tm, 
-      footnote = "* database used in Baysian analysis"
+      isSummary = isSummaryPlot
     )
     
 
@@ -1075,14 +1056,6 @@ plotSccsEstimates <- function(
     xMin <- max(min(finiteBounds, na.rm = TRUE) * 0.8, 0.1)
     xMax <- max(finiteBounds, na.rm = TRUE) * 1.2
     
-    tm <- forestploter::forest_theme(
-      base_size = 10,
-      refline_col = "#555555",
-      ci_col = "#1F78B4",
-      summary_col = "#D95F02",
-      footnote_col = "#555555"
-    )
-    
     sizes <- ifelse(isPi, 0.001, 0.4)
     
     if(!is.null(sccsDiagnostics)){
@@ -1099,24 +1072,13 @@ plotSccsEstimates <- function(
     
     columsToInclude <- c("Study", " ", "HR (95% CI)", countCols, plotDiagCols)
     
-    p <- forestploter::forest(
-      plotTable[, columsToInclude],
+    p <- createEstimationForestPlot(
+      data = plotTable[, columsToInclude],
       est = estForPlot,
       lower = as.numeric(plotTable$calibratedCi95Lb),
       upper = as.numeric(plotTable$calibratedCi95Ub),
       sizes = sizes,
-      ci_column = 2,
-      is_summary = isSummaryPlot,
-      ref_line = 1,
-      x_trans = "log",
-      xlim = c(0.1, 10),
-      vert_line = c(0.25, 0.5, 2 , 4),
-      vert_line_lty = "dashed",
-      vert_line_col = "grey50", 
-      ticks_at = c(0.1, 0.5, 1, 2, 10),
-      arrow_lab = c("Favours target", "Favours comparator"),
-      theme = tm, 
-      footnote = "* database used in Baysian analysis"
+      isSummary = isSummaryPlot
     )
     
     
@@ -1206,6 +1168,60 @@ plotSccsEstimates <- function(
 }
 
 
+
+# forest plot helper
+createEstimationForestPlot <- function(
+    data,
+    est,
+    lower,
+    upper,
+    sizes,
+    isSummary
+) {
+  # forestploter::forest() computes initial xlim from lower/upper before set_xaxis()
+  if (!any(is.finite(lower)) || !any(is.finite(upper))) {
+    est <- rep(NA_real_, length(est))
+    lower <- rep(NA_real_, length(lower))
+    upper <- rep(NA_real_, length(upper))
+    if (length(lower) > 0) {
+      lower[1] <- 0.1
+      upper[1] <- 10
+    }
+  }
+
+  st <- forestploter::forest_style(
+    base_size = 10,
+    ref_line = grid::gpar(col = "#555555"),
+    vline = grid::gpar(lty = "dashed", col = "grey50"),
+    ci = grid::gpar(col = "#1F78B4"),
+    summary = grid::gpar(col = "#D95F02", fill = "#D95F02"),
+    footnote = grid::gpar(col = "#555555")
+  )
+
+  p <- forestploter::forest(
+    data,
+    est = est,
+    lower = lower,
+    upper = upper,
+    sizes = sizes,
+    ci_column = 2,
+    is_summary = isSummary,
+    ref_line = 1,
+    style = st
+  ) %>%
+    forestploter::set_xaxis(
+      x_trans = "log",
+      xlim = c(0.1, 10),
+      ticks_at = c(0.1, 0.5, 1, 2, 10),
+      vline = c(0.25, 0.5, 2, 4)
+    ) %>%
+    forestploter::set_labs(
+      arrow = c("Favours target", "Favours comparator"),
+      footnote = "* database used in Baysian analysis"
+    )
+
+  return(p)
+}
 
 # format helper
 formatNeg <- function(x){
