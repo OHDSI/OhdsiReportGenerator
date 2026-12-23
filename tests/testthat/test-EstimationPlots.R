@@ -8,18 +8,29 @@ test_that("plotCmEstimates", {
     comparatorIds = 2002
   )
   
-  p <- plotCmEstimates(
-    cmData = data,
-    cmMeta = NULL, 
-    cohortNames = data.frame(
-      cohortName = c('target', 'comp'), 
-      cohortId = c(1002,2002)
+  testthat::expect_message(
+    p <- plotCmEstimates(
+      cmData = data,
+      cmMeta = NULL, 
+      cohortNames = data.frame(
+        cohortName = c('target', 'comp'), 
+        cohortId = c(1002,2002)
+      ),
+      selectedAnalysisId = 1
     ),
-    selectedAnalysisId = 1
+    regexp = NA
   )
   
   testthat::expect_type(p, "list")
   testthat::expect_s3_class(p[[1]], "forestplot")
+  
+  vlineGrob <- p[[1]]$grobs[[which(grepl("^vert\\.line", p[[1]]$layout$name))[1]]]
+  testthat::expect_equal(vlineGrob$gp$col, "grey50")
+  testthat::expect_equal(vlineGrob$gp$lty, "dashed")
+  reflineGrob <- p[[1]]$grobs[[which(grepl("^ref\\.line", p[[1]]$layout$name))[1]]]
+  testthat::expect_equal(reflineGrob$gp$col, "#555555")
+  footnoteGrob <- p[[1]]$grobs[[which(p[[1]]$layout$name == "footnote")[1]]]
+  testthat::expect_equal(footnoteGrob$gp$col, "#555555")
   
   # check without counts
   p <- plotCmEstimates(
@@ -110,15 +121,26 @@ test_that("plotSccsEstimates", {
     outcomeIds = 3 
   )
   
-  p <- plotSccsEstimates(
-    sccsData = data,
-    sccsMeta = NULL,
-    includeCounts = TRUE, 
-    selectedAnalysisId = 1
+  testthat::expect_message(
+    p <- plotSccsEstimates(
+      sccsData = data,
+      sccsMeta = NULL,
+      includeCounts = TRUE, 
+      selectedAnalysisId = 1
+    ),
+    regexp = NA
   )
   
   testthat::expect_type(p, "list")
   testthat::expect_s3_class(p[[1]], "forestplot")
+  
+  vlineGrob <- p[[1]]$grobs[[which(grepl("^vert\\.line", p[[1]]$layout$name))[1]]]
+  testthat::expect_equal(vlineGrob$gp$col, "grey50")
+  testthat::expect_equal(vlineGrob$gp$lty, "dashed")
+  reflineGrob <- p[[1]]$grobs[[which(grepl("^ref\\.line", p[[1]]$layout$name))[1]]]
+  testthat::expect_equal(reflineGrob$gp$col, "#555555")
+  footnoteGrob <- p[[1]]$grobs[[which(p[[1]]$layout$name == "footnote")[1]]]
+  testthat::expect_equal(footnoteGrob$gp$col, "#555555")
   
   p <- plotSccsEstimates(
     sccsData = data,
